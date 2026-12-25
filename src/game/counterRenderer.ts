@@ -792,18 +792,16 @@ function drawCeilingBoard(c: C, g: Game, t: number, hovered: boolean, arcFlicker
   glow(450, 34, 150, arcFlicker ? '#60c8ff26' : done ? '#5ec2b022' : '#e69d381e')
   if (blink) {
     label(
-      done
-        ? `目标达成 · ₵${g.revenue.toLocaleString()} / ${g.target.toLocaleString()}`
-        : `营业目标  ₵${g.revenue.toLocaleString()} / ${g.target.toLocaleString()}`,
+      `₵${g.revenue.toLocaleString()} / ${g.target.toLocaleString()}`,
       422 + (arcFlicker && Math.sin(t * 43) > 0.6 ? 2 : 0),
       30,
       led,
-      15,
+      17,
     )
   } else if (glitch) {
-    label('⚡ 电压波动 · 信号干扰 ⚡', 422, 30, '#85e4ff', 14)
+    label('⚡ ERR // 信号干扰 ⚡', 422, 30, '#85e4ff', 14)
   }
-  label(g.endless ? '无尽' : `里程碑 ${g.milestones}/4`, 586, 30, '#b5a48f', 11)
+  label(g.endless ? '∞' : `★ ${g.milestones}/4`, 592, 30, '#b5a48f', 12)
   // Segmented LED bar
   const segs = 24
   for (let i = 0; i < segs; i++) {
@@ -834,10 +832,9 @@ function drawShelves(
   c.strokeStyle = hovered === 'stock' ? '#f2c16b' : '#5c4a3d'
   c.lineWidth = hovered === 'stock' ? 2 : 1.4
   c.strokeRect(17, 73, 114, 252)
-  label(stocking ? '点 货 架 进 货' : '货 架 余 量', 74, 89, stocking ? '#f2c16b' : '#e8cfa6', 11)
+  label(stocking ? '进 货' : '货 架', 74, 89, stocking ? '#f2c16b' : '#c9b698', 11)
   for (let i = 0; i < 5; i++) {
     const y = 102 + i * 43,
-      item = goods[i],
       n = g.stock[i],
       picked = stocking ? (order[i] ?? 0) : 0,
       locked = i === 4 && !hasLux,
@@ -861,30 +858,28 @@ function drawShelves(
     }
     box(22, y + 35, 104, 4, '#594332')
     if (locked) {
-      label('🔒 声望25解锁', 74, y + 19, '#7a6f66', 10)
+      label('🔒 ★25', 74, y + 19, '#7a6f66', 10.5)
       continue
     }
     if (stocking) {
       drawItem(c, i, 24, y + 6, 26)
-      label(item.short, 57, y + 12, item.color, 11)
-      label(`₵${unitCost(g, i)}`, 62, y + 26, '#e6b86a', 10)
+      label(`₵${unitCost(g, i)}`, 64, y + 19, '#e6b86a', 11.5)
       if (picked > 0) {
-        label(`${n}+${picked}`, 101, y + 24, '#74d6c4', 11)
+        label(`${n}+${picked}`, 103, y + 24, '#74d6c4', 11.5)
       } else {
-        label(`余${n}`, 102, y + 24, n < 4 ? '#e8685c' : '#cfc2ae', 10)
+        label(`${n}`, 108, y + 24, n < 4 ? '#e8685c' : '#cfc2ae', 11)
       }
       if (i === hotIdx) {
-        box(93, y + 2, 31, 13, '#b84434')
-        label('热销', 108.5, y + 8.5, '#fff2df', 8.5)
+        box(102, y + 2, 22, 12, '#b84434')
+        label('热', 113, y + 8, '#fff2df', 8.5)
       } else if (rowHover) {
         label('+1', 112, y + 10, '#f2c16b', 10)
       }
     } else {
       const blocks = Math.min(4, Math.ceil((n / cap) * 4))
       for (let b = 0; b < blocks; b++) drawItem(c, i, 25 + b * 22, y + 11, 24)
-      if (!n) label('售 罄', 74, y + 23, '#e88376', 10)
-      label(item.short, 34, y + 8, item.color, 10)
-      label(`${n}`, 111, y + 8, n < 4 ? '#e8685c' : '#ede4d3', 11)
+      if (!n) label('×', 74, y + 22, '#e88376', 13)
+      label(`${n}`, 113, y + 9, n < 4 ? '#e8685c' : '#ede4d3', 11)
       if (n < 4 && Math.sin(t * 6 + i) > 0) circle(120, y + 28, 3, '#d95344')
     }
   }
@@ -903,8 +898,7 @@ function drawDoorSign(c: C, g: Game, t: number, hovered: boolean) {
   c.lineWidth = hovered ? 2.2 : 1.6
   c.strokeRect(-43, -19, 86, 38)
   if (!open) glow(0, 0, 44, '#e69d382a')
-  label(open ? 'OPEN' : 'CLOSED', 0, -4, open ? '#7cd4c2' : '#f0a846', 16)
-  label(open ? '营业中' : '翻牌开门', 0, 11, open ? '#b3cbc5' : '#f0d5ab', 9.5)
+  label(open ? 'OPEN' : 'CLOSED', 0, 1, open ? '#7cd4c2' : '#f0a846', 18)
   c.restore()
 }
 function drawShowcase(c: C, g: Game, t: number, hovered: boolean) {
@@ -923,18 +917,22 @@ function drawShowcase(c: C, g: Game, t: number, hovered: boolean) {
     circle(rx, ry, 1.8, '#856e5c')
   if (item) {
     glow(183, 224, 34, item.color + '28')
-    drawItem(c, g.showcase, 165, 202, 36)
-    label(`橱窗 ${item.short}+10%`, 183, 248, item.color, 9.5)
+    drawItem(c, g.showcase, 165, 200, 36)
+    label('+10%', 183, 248, item.color, 10.5)
   } else {
-    label('橱窗招牌', 183, 219, '#cbb9a1', 10)
-    label(Math.sin(t * 4) > 0 ? '点此摆放' : '招客+10%', 183, 237, '#e69d38', 9.5)
+    c.save()
+    c.strokeStyle = Math.sin(t * 4) > 0 ? '#e69d3899' : '#6e5a4988'
+    c.setLineDash([4, 3])
+    c.lineWidth = 1.4
+    c.strokeRect(166, 206, 34, 30)
+    c.restore()
+    label('+10%', 183, 247, '#a89278', 10)
   }
 }
 function drawWorkshop(c: C, g: Game, t: number, hovered: PropId | null, ui?: CounterUi) {
   const { box, line, circle, label, glow } = brush(c)
   const cap = capacity(g)
-  // Grounded countertop machines sitting directly on the wooden desk (left of compact tray)
-  // 1. Portable Water Purifier (⚙4 -> +2 Water) at x=132..224, y=336..408
+  // 1. Portable Water Purifier (⚙4 -> +2 Water) with 3 physical charge LEDs
   const wReady = g.crafted[0] < 3 && g.scrap >= 4 && g.stock[1] < cap
   const wAnim = ui?.craftWaterAnim ?? 0
   box(135, 340, 92, 70, 'rgba(8,6,5,0.55)')
@@ -943,25 +941,27 @@ function drawWorkshop(c: C, g: Game, t: number, hovered: PropId | null, ui?: Cou
   c.strokeStyle = hovered === 'craftWater' || wAnim > 0 ? '#69d4c4' : '#5c4a3d'
   c.lineWidth = hovered === 'craftWater' || wAnim > 0 ? 2.2 : 1.4
   c.strokeRect(133, 337, 90, 70)
-  // Copper intake funnel + glass filter tank + brass gauge
   box(144, 341, 24, 6, '#b86d3b')
-  box(140, 348, 32, 32, '#111817')
-  const fillH = wAnim > 0 ? 10 + (1 - wAnim) * 20 : wReady ? 16 : 7
-  box(142, 378 - fillH, 28, fillH, wReady || wAnim > 0 ? '#42999e' : '#303b3a')
+  box(140, 348, 32, 34, '#111817')
+  const fillH = wAnim > 0 ? 10 + (1 - wAnim) * 20 : wReady ? 17 : 7
+  box(142, 380 - fillH, 28, fillH, wReady || wAnim > 0 ? '#42999e' : '#303b3a')
   if (wAnim > 0 || wReady) {
     for (let i = 0; i < 4; i++) {
-      const by = 376 - ((t * (wAnim > 0 ? 38 : 12) + i * 6) % Math.max(8, fillH))
+      const by = 378 - ((t * (wAnim > 0 ? 38 : 12) + i * 6) % Math.max(8, fillH))
       circle(146 + i * 6, by, wAnim > 0 ? 2.2 : 1.4, '#b6ede6')
     }
     if (wAnim > 0) glow(156, 364, 32, '#5ec2b066')
   }
-  circle(196, 358, 10, '#141110')
-  circle(196, 358, 8, '#382e28')
-  line(196, 358, 196 + Math.cos(t * 2.4) * 5, 358 + Math.sin(t * 2.4) * 5, '#e69d38', 1.6)
-  label('净水机', 196, 379, wReady ? '#98ded2' : '#968b7e', 10)
-  label(`⚙4→水 ${3 - g.crafted[0]}/3`, 178, 396, wReady ? '#69d4c4' : '#73685e', 9)
+  circle(196, 357, 10, '#141110')
+  circle(196, 357, 8, '#382e28')
+  line(196, 357, 196 + Math.cos(t * 2.4) * 5, 357 + Math.sin(t * 2.4) * 5, '#e69d38', 1.6)
+  // 3 physical charge LEDs
+  for (let i = 0; i < 3; i++) {
+    circle(184 + i * 12, 378, 3.2, i < 3 - g.crafted[0] ? '#69d4c4' : '#3b332d')
+  }
+  label('⚙4→💧2', 178, 396, wReady ? '#7ae0cf' : '#73685e', 9.5)
 
-  // 2. Hydraulic Ammo Press (⚙8 -> +2 Ammo) at x=230..322, y=336..408
+  // 2. Hydraulic Ammo Press (⚙8 -> +2 Ammo) with 3 physical charge LEDs
   const aReady = g.crafted[1] < 3 && g.scrap >= 8 && g.stock[3] < cap
   const aAnim = ui?.craftAmmoAnim ?? 0
   box(233, 340, 92, 70, 'rgba(8,6,5,0.55)')
@@ -970,24 +970,24 @@ function drawWorkshop(c: C, g: Game, t: number, hovered: PropId | null, ui?: Cou
   c.strokeStyle = hovered === 'craftAmmo' || aAnim > 0 ? '#e69d38' : '#5c4a3d'
   c.lineWidth = hovered === 'craftAmmo' || aAnim > 0 ? 2.2 : 1.4
   c.strokeRect(231, 337, 90, 70)
-  // Cast-iron press frame + moving hydraulic piston
-  box(239, 344, 38, 36, '#151110')
+  box(239, 344, 38, 38, '#151110')
   const slam = aAnim > 0 ? Math.sin(aAnim * Math.PI) * 14 : 0
   box(252, 344, 12, 8 + slam, '#8f8479')
   box(243, 352 + slam, 30, 7, '#e69d38')
-  box(242, 373, 32, 6, '#564c45')
+  box(242, 375, 32, 6, '#564c45')
   if (aAnim > 0) {
-    glow(258, 370, 32, '#e69d3888')
+    glow(258, 372, 32, '#e69d3888')
     for (let s = -2; s <= 2; s++) {
-      line(258, 370, 258 + s * 9, 361 + Math.abs(s) * 3, '#fff0a6', 1.8)
+      line(258, 372, 258 + s * 9, 363 + Math.abs(s) * 3, '#fff0a6', 1.8)
     }
   } else {
-    box(253, 366, 4, 7, aReady ? '#f0c75e' : '#5e5546')
-    box(259, 366, 4, 7, aReady ? '#f0c75e' : '#5e5546')
+    box(253, 368, 4, 7, aReady ? '#f0c75e' : '#5e5546')
+    box(259, 368, 4, 7, aReady ? '#f0c75e' : '#5e5546')
   }
-  label('压弹机', 298, 358, aReady ? '#f0c775' : '#968b7e', 10)
-  label('工坊', 298, 374, '#7d7065', 9)
-  label(`⚙8→弹 ${3 - g.crafted[1]}/3`, 276, 396, aReady ? '#e69d38' : '#73685e', 9)
+  for (let i = 0; i < 3; i++) {
+    circle(285 + i * 12, 364, 3.2, i < 3 - g.crafted[1] ? '#e69d38' : '#3b332d')
+  }
+  label('⚙8→弹2', 276, 396, aReady ? '#f0c775' : '#73685e', 9.5)
 }
 function drawReputationNotes(c: C, g: Game, t: number, hovered: boolean) {
   const { box, circle, label, glow } = brush(c)
@@ -1017,7 +1017,7 @@ function drawReputationNotes(c: C, g: Game, t: number, hovered: boolean) {
     circle(224, 80, 6.5, '#c9493b')
     label(`${unread}`, 224, 80.5, '#fff3df', 8.5)
   }
-  label(`留言墙 · ★${Math.floor(g.rep)}`, 184, 120, hovered ? '#f5d28c' : '#e8cfa0', 10)
+  label(`★${Math.floor(g.rep)}`, 184, 120, hovered ? '#f5d28c' : '#e8cfa0', 11)
 }
 function drawRadar(c: C, g: Game, t: number, hovered: boolean) {
   const { box, circle, line, label, glow } = brush(c)
@@ -1054,7 +1054,7 @@ function drawRadar(c: C, g: Game, t: number, hovered: boolean) {
       br = 6 + ((i * 7) % 18)
     circle(cx + Math.cos(ba) * br, cy + Math.sin(ba) * br, 2, color)
   }
-  label(`尸潮 Lv.${lv}`, 827, 151, color, 11)
+  label(`Lv.${lv}`, 827, 151, color, 11.5)
 }
 function drawControlBox(c: C, g: Game, t: number, hovered: boolean) {
   const { box, circle, label, glow } = brush(c)
@@ -1067,18 +1067,18 @@ function drawControlBox(c: C, g: Game, t: number, hovered: boolean) {
     c.strokeRect(778, 176, 98, 146)
     glow(827, 249, 85, '#e69d3826')
   }
-  label('堡垒配电箱', 827, 194, '#ebd2a7', 11)
+  label('配电箱', 827, 194, '#d9c29c', 10.5)
   // Barricade mini gauge
   const wPct = Math.max(0, Math.min(1, g.wall / wallMax(g)))
   box(790, 206, 74, 10, '#14100e')
   box(791, 207, 72 * wPct, 8, wPct < 0.6 ? '#d95344' : '#5ec2b0')
-  label(`防线 ${g.wall}`, 827, 224, wPct < 0.6 ? '#e88376' : '#c7c1b4', 10)
+  label(`🛡 ${g.wall}`, 827, 224, wPct < 0.6 ? '#e88376' : '#c7c1b4', 10)
   // Turret / Wire / Tech LEDs
   const leds: [string, boolean, string][] = [
-    [`炮台×${g.turret}`, g.turret > 0, '#e69d38'],
-    [`铁丝Lv${g.wire}`, g.wire > 0, '#8fb8c2'],
-    ['电弧线圈', g.coil, '#b49bff'],
-    ['晶能屏障', g.barrier, '#74d6c4'],
+    [`炮台 ×${g.turret}`, g.turret > 0, '#e69d38'],
+    [`铁丝 Lv${g.wire}`, g.wire > 0, '#8fb8c2'],
+    ['⚡ 线圈', g.coil, '#b49bff'],
+    ['◈ 屏障', g.barrier, '#74d6c4'],
   ]
   leds.forEach(([txt, on, col], i) => {
     const y = 240 + i * 16
@@ -1088,10 +1088,10 @@ function drawControlBox(c: C, g: Game, t: number, hovered: boolean) {
   if (warn) {
     const blink = Math.sin(t * 7) > 0
     box(788, 299, 78, 15, blink ? '#9c3227' : '#52211c')
-    label('点击加固!', 827, 307, '#fce5c0', 10)
+    label('⚠ 加固', 827, 307, '#fce5c0', 10)
   } else {
     box(788, 299, 78, 15, '#1d362d')
-    label('防线完好', 827, 307, '#7fd9c0', 10)
+    label('✓ OK', 827, 307, '#7fd9c0', 10)
   }
 }
 function drawCounterProps(
@@ -1114,7 +1114,7 @@ function drawCounterProps(
   }
   circle(104, 365, 9, '#5e4b40')
   circle(104, 365, 5, '#d6a469')
-  label('FM 无线电', 72, 392, '#d1c4b0', 9.5)
+  label('FM', 72, 392, '#b5a794', 10)
   c.strokeStyle = hovered === 'radio' ? '#e69d38' : '#5c4a3d'
   c.lineWidth = hovered === 'radio' ? 2.2 : 1.4
   c.strokeRect(21, 345, 102, 62)
@@ -1136,11 +1136,11 @@ function drawCounterProps(
   label(`₵ ${g.cash.toLocaleString()}`, 680, 365, ui?.cashShake ? '#e8685c' : '#85dbb8', 17)
   box(623, 381, 114, 18, esperActive ? '#3d281a' : '#1d1714')
   label(
-    esperActive ? '点此抽 ₵35 安抚' : `⚙ 废料 ${Math.floor(g.scrap)}`,
+    esperActive ? '₵35 安抚' : `⚙ ${Math.floor(g.scrap)}`,
     680,
     390,
     esperActive ? '#f2c16b' : '#d6cab8',
-    10,
+    10.5,
   )
   c.strokeStyle =
     hovered === 'register' || (esperActive && Math.sin(t * 6) > 0.2)
@@ -1166,8 +1166,7 @@ function drawCounterProps(
     glow(cx, cy, 14, '#b87ee888')
     poly('#dcb8fa', cx, cy - 8, cx + 5, cy, cx, cy + 8, cx - 5, cy)
   }
-  if (!shown) label('待采集晶核', 816, 365, '#6e646c', 9.5)
-  label(`◈ 晶核 ${g.cores}`, 816, 396, g.cores > 0 ? '#dcb8fa' : '#9c8f83', 10.5)
+  label(`◈ ${g.cores}`, 816, 396, g.cores > 0 ? '#dcb8fa' : '#9c8f83', 11)
   c.strokeStyle = hovered === 'defense' ? '#e69d38' : '#5c4a3d'
   c.lineWidth = hovered === 'defense' ? 2.2 : 1.4
   c.strokeRect(755, 337, 122, 70)
@@ -1239,13 +1238,17 @@ function tray(
 
   if (!e) {
     if (g.phase === 'stocking') {
-      label('递 货 槽 · 清 晨 卸 货', 450, 369, '#b8a287', 11.5)
-      label('点左侧货架进货，翻牌开门', 450, 386, '#7d6e5f', 9.5)
+      // Quiet steel pass-through slot with subtle animated left arrow pointing to the shelf
+      const shift = Math.sin(t * 4) * 3
+      label('←', 432 + shift, 373, '#a68d70', 16)
+      label('进货', 462, 373, '#7d6e5f', 11)
     } else if (ui && ui.gapTimer > 0) {
-      label(`下位顾客靠近 (${Math.ceil(ui.gapTimer)}s)`, 450, 369, '#7fd9c0', 11.5)
-      label('可用工坊加工或按铃叫客', 450, 386, '#8f8476', 9.5)
+      const pct = Math.max(0, Math.min(1, 1 - ui.gapTimer / 3.2))
+      box(378, 370, 144, 6, '#120e0c')
+      box(378, 370, 144 * pct, 6, '#5ec2b0')
+      label(`${Math.ceil(ui.gapTimer)}s`, 450, 388, '#7fd9c0', 10.5)
     } else {
-      label('递 货 窗 口 · 备 战 中', 450, 374, '#c7a474', 11.5)
+      line(382, 373, 518, 373, '#3b2e26', 2)
     }
     c.restore()
     return
@@ -1278,7 +1281,7 @@ function tray(
     glow(sx, 362, 32, '#69d4c455')
   }
   if (hovered) {
-    label('↑ 推盘成交 · ↓ 拉回拒客', 450, 393, '#f0cf8e', 9.5)
+    label('↑ ✓    ↓ ✕', 450, 393, '#f0cf8e', 10.5)
   }
   c.restore()
 }

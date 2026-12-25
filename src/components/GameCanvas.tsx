@@ -538,13 +538,15 @@ export function GameCanvas(props: Props) {
                   <span>{inspectText(inspect)}</span>
                 </div>
               ) : (
-                <div className="whisperRadio" onClick={() => setPinned('radio')}>
+                <div className="whisperRadio" title={event[1]} onClick={() => setPinned('radio')}>
                   <span className="fmBadge">
-                    <Radio size={14} />
-                    今日广播
+                    <Radio size={13} />
+                    FM
                   </span>
                   <strong>{event[0]}</strong>
-                  <span className="fmDesc">{event[1]}</span>
+                  <span className="fmDesc">
+                    {['💧+25%', '拾荒×2 · 弹⚙↑', '✚ 需求×2', '热度减半', '尸潮+25% · ⚙+50%', '★+30%'][g.event]}
+                  </span>
                 </div>
               )}
             </div>
@@ -659,12 +661,12 @@ export function GameCanvas(props: Props) {
             )}
             <div className="stockStrip">
               <span className="stockHint">
-                <b>清晨进货：</b>左键/长按左侧货架装货，右键退回
+                <b>← 货架</b>
               </span>
               <div className="stockActions">
                 {orderCost > 0 && (
                   <button className="tacBtn" disabled={!speed} onClick={resetOrder}>
-                    清空待购
+                    清空
                   </button>
                 )}
                 {['燃油', '零件'].map((name, i) => {
@@ -674,7 +676,7 @@ export function GameCanvas(props: Props) {
                       key={name}
                       className={'tacBtn ' + (extras[i] ? 'picked' : '')}
                       disabled={!speed || g.supplies[i] >= 5}
-                      title={`${name} · ₵${unit} · 现有 ${g.supplies[i]}/5（点击累加）`}
+                      title={`${name} · ₵${unit} · ${g.supplies[i]}/5`}
                       onClick={() => {
                         const next = (extras[i] + 1) % (6 - g.supplies[i])
                         const cand = extras.map((v, j) => (i === j ? next : v))
@@ -701,7 +703,7 @@ export function GameCanvas(props: Props) {
                   disabled={!speed}
                   onClick={finishStocking}
                 >
-                  <b>{orderCost > 0 ? `确认进货 −₵${orderCost} · 开门 ›` : '不进货 · 翻牌开门 ›'}</b>
+                  <b>{orderCost > 0 ? `−₵${orderCost} · 开门 ›` : '开门 ›'}</b>
                 </button>
               </div>
             </div>
@@ -711,27 +713,27 @@ export function GameCanvas(props: Props) {
         {waitingNext && (
           <div className="gapBar" aria-live="polite">
             <span className="gapStatus">
-              顾客靠近中 <b>{Math.ceil(gap)}s</b> · 趁间隙加工或换招牌
+              <b>{Math.ceil(gap)}s</b>
             </span>
             <button
               disabled={!speed || g.crafted[0] >= 3 || g.scrap < 4 || g.stock[1] >= cap}
               onClick={() => runCraft('water')}
-              title="消耗 4 废料过滤 2 瓶净水"
+              title="净水机：⚙4 → 净水+2"
             >
               <Droplets size={15} />
-              净水 ⚙4→+2 ({g.crafted[0]}/3)
+              ⚙4→💧2
             </button>
             <button
               disabled={!speed || g.crafted[1] >= 3 || g.scrap < 8 || g.stock[3] >= cap}
               onClick={() => runCraft('ammo')}
-              title="消耗 8 废料压制 2 发弹药"
+              title="压弹机：⚙8 → 弹药+2"
             >
               <Hammer size={15} />
-              压弹 ⚙8→+2 ({g.crafted[1]}/3)
+              ⚙8→弹2
             </button>
-            <button disabled={!speed} onClick={cycleShowcase}>
+            <button disabled={!speed} onClick={cycleShowcase} title="切换橱窗陈列 (+10%)">
               <LayoutGrid size={15} />
-              橱窗：{g.showcase >= 0 ? goods[g.showcase].short : '空'}
+              {g.showcase >= 0 ? goods[g.showcase].short + ' +10%' : '橱窗'}
             </button>
             <button
               className="primary"
@@ -742,7 +744,7 @@ export function GameCanvas(props: Props) {
               }}
             >
               <Bell size={15} />
-              摇铃叫客 ›
+              叫客 ›
             </button>
           </div>
         )}
@@ -757,15 +759,15 @@ export function GameCanvas(props: Props) {
               >
                 {blocked(g, e, 'accept') ||
                   (e.kind === 'seller'
-                    ? `收货入库 −₵${e.price}`
+                    ? `收购 −₵${e.price}`
                     : risk
-                      ? `推盘递货 · 获恩惠`
-                      : `推盘成交 +₵${e.price}`)}
+                      ? `交付 · ◈`
+                      : `成交 +₵${e.price}`)}
               </button>
               {e.kind === 'seller' && e.items[0][0] < 5 && !e.inspected && (
                 <button className="inspectBtn" disabled={!speed} onClick={runInspect}>
                   <Search size={15} />
-                  验货查伪
+                  验货
                 </button>
               )}
               {risk && (
@@ -773,7 +775,7 @@ export function GameCanvas(props: Props) {
                   disabled={!speed || !!blocked(g, e, 'appease')}
                   onClick={() => choose('appease')}
                 >
-                  抽 ₵{hushCost} 安抚
+                  安抚 −₵{hushCost}
                 </button>
               )}
               <button
@@ -781,7 +783,7 @@ export function GameCanvas(props: Props) {
                 disabled={!speed}
                 onClick={() => choose('refuse')}
               >
-                {risk ? `拒客 · ${risk.risk}%` : '推回拒客'}
+                {risk ? `拒绝 ${risk.risk}%` : '拒客'}
               </button>
             </div>
             <button
@@ -789,7 +791,7 @@ export function GameCanvas(props: Props) {
               disabled={!speed || !!risk}
               onClick={() => commit(earlyClose(g))}
             >
-              {risk ? '须先处理异能者' : '提前关门 ›'}
+              {risk ? '需处理' : '打烊 ›'}
             </button>
           </div>
         )}

@@ -49,17 +49,17 @@ export function TopHud({
         </span>
         <span className="hudSep" />
         <span className="hudPhase">
-          {night ? <Moon size={15} /> : <Sun size={15} />}第 {g.day} 天 · 驻留 {g.stay} 天 ·{' '}
+          {night ? <Moon size={15} /> : <Sun size={15} />}D{g.day} ·{' '}
           {night
-            ? '夜战 ' + Math.ceil(g.duration - g.elapsed) + 's'
+            ? Math.ceil(g.duration - g.elapsed) + 's'
             : g.phase === 'stocking'
-              ? '清晨进货'
+              ? '进货'
               : g.phase === 'day'
-                ? '接待 ' + (g.traffic + 1) + '/' + g.slots
+                ? g.traffic + 1 + '/' + g.slots
                 : g.phase === 'prep'
-                  ? '黄昏备战'
+                  ? '布防'
                   : g.phase === 'shutter'
-                    ? '落闸中'
+                    ? '落闸'
                     : '日结'}
         </span>
         {inShop && g.notice && <span className="hudNotice">{g.notice}</span>}
@@ -67,22 +67,22 @@ export function TopHud({
       <div className="hudRight">
         {inShop && (
           <div className="drawerBtns">
-            <button title="点击墙上彩色便签也可打开留言墙" onClick={openWall}>
+            <button title="柜台旁的留言墙" onClick={openWall}>
               <StickyNote size={15} />
               留言墙
               {wallUnread > 0 && <i className="dot mintBg" />}
             </button>
-            <button title="查看地图、商品与夜战武器解锁进度" onClick={openAtlas}>
+            <button title="地图 · 商品 · 夜战武器图鉴" onClick={openAtlas}>
               <BookOpen size={15} />
-              解锁图鉴
+              图鉴
             </button>
             <button
               className={drawer === 'defense' ? 'selBtn' : ''}
-              title="点击配电箱或晶核罐也可打开"
+              title="防线与科技蓝图"
               onClick={() => setDrawer(drawer === 'defense' ? '' : 'defense')}
             >
               <Shield size={15} />
-              防线科技
+              防线
               {warnCount > 0 ? <i className="dot redBg" /> : g.cores > 0 ? <i className="dot psiBg" /> : null}
             </button>
           </div>

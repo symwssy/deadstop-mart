@@ -291,11 +291,11 @@ export function MunitionsDock({
             onClick={() => setRoofOpen((v) => !v)}
           >
             <Wrench size={14} />
-            屋顶 / 支援
+            屋顶
           </button>
           <button disabled={paused || g.phase === 'shutter'} onClick={openDefense}>
             <Shield size={14} />
-            防线蓝图
+            蓝图
           </button>
         </div>
       </div>
@@ -307,8 +307,8 @@ export function MunitionsDock({
         onClick={pullShutter}
       >
         {warnings.length > 0 && <AlertTriangle size={16} />}
-        <span>{g.phase === 'shutter' ? '落闸中…' : '拉闸迎战'}</span>
-        <small>{warnings.length ? `${warnings.length} 项提醒` : 'IRON SHUTTER'}</small>
+        <span>{g.phase === 'shutter' ? '落闸…' : '拉闸开战'}</span>
+        {warnings.length > 0 && <small>⚠ {warnings.length}</small>}
       </button>
     </div>
   )
